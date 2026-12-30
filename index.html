@@ -64,7 +64,7 @@
   .panel .head span{font-size:.68rem;color:#8d8a82}
   canvas{display:block;width:100%;height:auto;touch-action:manipulation}
   .ends{display:flex;justify-content:space-between;margin:.1rem .35rem 0;font-size:.72rem;font-weight:700}
-  .ends .r{color:#FF6B6F}.ends .l{color:#3FB950}
+  .ends .r{color:#3FB950}.ends .l{color:#FF6B6F}
   .ends .c{color:#6f6c66;font-weight:500}
   /* ---------- controls ---------- */
   .ctl{margin:.85rem .9rem 0;display:flex;align-items:center;gap:.7rem}
@@ -115,7 +115,7 @@
 
   <div class="stage">
     <video id="v" src="video.mp4" poster="poster.jpg" playsinline preload="auto" loop muted></video>
-    <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">تحت · أصعب نقطة</span></div>
+    <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">تحت · أسهل نقطة</span></div>
     <button class="bigplay" id="bigplay" aria-label="شغّل"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button>
   </div>
 
@@ -126,9 +126,9 @@
   </div>
 
   <div class="panel">
-    <div class="head"><b>التورك عبر الحركة</b><span>كل ما إيدك تعلى، التورك يقل</span></div>
+    <div class="head"><b>التورك عبر الحركة</b><span>المقاومة شبه ثابتة، والتورك بيزيد لآخر المدى</span></div>
     <canvas id="curve" width="1400" height="440"></canvas>
-    <div class="ends"><span class="r">تحت · أصعب نقطة</span><span class="c">مسار الحركة</span><span class="l">فوق · أسهل نقطة</span></div>
+    <div class="ends"><span class="r">تحت · أسهل نقطة</span><span class="c">مسار الحركة</span><span class="l">فوق · أصعب نقطة</span></div>
   </div>
 
   <div class="ctl">
@@ -150,11 +150,11 @@
   </div>
 
   <ul class="notes">
-    <li>المقاومة في الجهاز ده <b>أفقية</b>، فالـ moment arm هو المسافة العمودية بين الكتف والمقبض، وأطول ما تكون <b>تحت</b>.</li>
-    <li>كل ما تدفع لقدام وإيدك تعلى ناحية مستوى كتفك، المسافة تقل والتورك يقل، فأسهل نقطة <b>فوق</b>.</li>
-    <li>الحل: نزول <b>2–3 ثواني</b> ووقفة نص ثانية تحت، لأن دي أصعب نقطة وأكتر مكان بتتحسن فيه.</li>
+    <li>الماشين دي <b>محملة بأوزان على دراع بيتحرك حول محور</b>. اللي بتقاومه = عزم الوزن حول محور الماشين، والقوة على المقبض = العزم ÷ طول الدراع من المحور للمقبض.</li>
+    <li>قِسنا من الفيديو: ذراع الوزن حول المحور بيتغير <b>أقل من ١٪</b> على مدى حركتك · يعني مقاومة الماشين شبه ثابتة، مش زي الدامبل اللي بيعلى في النص.</li>
+    <li>اللي بيتغير فعلاً هو <b>ذراعك إنت</b>: المسافة من كتفك لخط القوة بتزيد ~١١٪ كل ما تدفع، فالتورك على كتفك أعلى عند الفتح الكامل.</li>
   </ul>
-  <p class="caveat">الزوايا تقديرية من الفوتاج (90° تحت / 100° نص / 130° فوق)، والكيرف موديل للحركة على نفس إيقاع الفيديو. لو الماشين فيها كام، المنحنى بيتغير.</p>
+  <p class="caveat">الزوايا تقديرية من الفوتاج (90° تحت / 100° نص / 130° فوق). الكيرف محسوب من هندسة الماشين مقاسة من الفيديو: المحور ورا كتفك، الوزن على الدراع أبعد من المقبض بنسبة 1.1:1، وذراع الوزن ثابت تقريباً. المحور الرأسي في الكيرف مكبّر: بيمثل فرق ~١٠٪ بين أسهل وأصعب نقطة. ده <b>نموذج</b> من القياس، مش قياس مباشر للقوة، والفرق بين أسهل وأصعب نقطة ~١٠٪ بس. لو إحساسك في التلات وقفات (تحت / نص / فوق) قال حاجة تانية، إحساسك هو اللي يتحكم. لو الوزن أو مكانه على الهورن اتغير، الرقم بيتغير معاه.</p>
 
   <div class="foot"><img src="logo.png" alt="TAHER MOHAMED"></div>
 </div>
@@ -192,9 +192,24 @@
   }
 
   // torque model: moment arm is the vertical shoulder-to-handle distance, longest at the bottom
-  // moment arm = vertical distance from the shoulder down to the handle line.
-  // it follows the cosine of the arm's rise: full at the bottom, ~zero at shoulder level.
-  function torque(s){ return 0.10 + 0.90 * Math.pow(Math.cos(s * Math.PI / 2), 1.15); }
+  // geometry measured from his clip (720x1280 frame, px, y down):
+  //   arm pivot behind his shoulder, plate horn beyond the handle
+  var GEO = { px:933, py:303, rHandle:723, rPlate:805,
+              hx0:250, hy0:528, hx1:215, hy1:345, sx:560, sy:500 };
+  var A_H0 = Math.atan2(GEO.hy0-GEO.py, GEO.hx0-GEO.px);
+  var A_P0 = Math.atan2(395-GEO.py, 135-GEO.px);
+  var SWEEP = Math.atan2(GEO.hy1-GEO.py, GEO.hx1-GEO.px) - A_H0;
+  function shoulderTorque(s){
+    var ah = A_H0 + SWEEP*s, ap = A_P0 + SWEEP*s;
+    var hx = GEO.px + GEO.rHandle*Math.cos(ah), hy = GEO.py + GEO.rHandle*Math.sin(ah);
+    var plx = GEO.px + GEO.rPlate*Math.cos(ap);
+    var F = Math.abs(plx - GEO.px) / GEO.rHandle;          // handle force per unit load
+    var ux = (hx-GEO.px)/GEO.rHandle, uy = (hy-GEO.py)/GEO.rHandle;
+    var nx = -uy, ny = ux; if (ny > 0){ nx = -nx; ny = -ny; }
+    return F * Math.abs((hx-GEO.sx)*ny - (hy-GEO.sy)*nx);
+  }
+  var T0 = shoulderTorque(0), T1 = shoulderTorque(1);
+  function torque(s){ return (shoulderTorque(s) - T0) / (T1 - T0); }
   function elbow(s){ return s < 0.5 ? 90 + 20 * s : 100 + 60 * (s - 0.5); }
 
   var el = {
@@ -308,24 +323,24 @@
     var s = p.s;
 
     el.angle.textContent = Math.round(elbow(s)) + '°';
-    el.angle.className = 'v ' + (s < 0.34 ? 'hard' : (s < 0.68 ? 'mid' : 'easy'));
+    el.angle.className = 'v ' + (s < 0.34 ? 'easy' : (s < 0.68 ? 'mid' : 'hard'));
 
     var tr = torque(s);
     if (tr > 0.72) setWork('أعلى شغل', 'hard');
-    else if (tr > 0.4) setWork('شغل متوسط', 'mid');
+    else if (tr > 0.35) setWork('شغل متوسط', 'mid');
     else setWork('أسهل نقطة', 'easy');
 
     el.rep.textContent = (p.rep + 1) + ' / ' + NREP;
 
     if (tr > 0.72){
       el.pill.className = 'pill hard';
-      el.pillTxt.textContent = 'تحت · أصعب نقطة';
-    } else if (tr > 0.40){
+      el.pillTxt.textContent = 'فوق · أصعب نقطة';
+    } else if (tr > 0.35){
       el.pill.className = 'pill mid';
-      el.pillTxt.textContent = 'النص · التورك بيقل';
+      el.pillTxt.textContent = 'النص · التورك بيزيد';
     } else {
       el.pill.className = 'pill';
-      el.pillTxt.textContent = 'فوق · أسهل نقطة';
+      el.pillTxt.textContent = 'تحت · أسهل نقطة';
     }
 
     drawCurve(s);
