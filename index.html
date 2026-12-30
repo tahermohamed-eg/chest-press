@@ -43,10 +43,10 @@
     background:rgba(0,0,0,.25);border:0;padding:0;cursor:pointer;transition:opacity .2s
   }
   .bigplay span{
-    width:4.6rem;height:4.6rem;border-radius:50%;background:rgba(233,185,73,.94);
+    width:3.9rem;height:3.9rem;border-radius:50%;background:rgba(233,185,73,.92);
     display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,.5)
   }
-  .bigplay svg{width:1.8rem;height:1.8rem;fill:#17140c;margin-right:-.25rem}
+  .bigplay svg{width:1.5rem;height:1.5rem;fill:#17140c;margin-right:-.25rem}
   .bigplay.hide{opacity:0;pointer-events:none}
   /* ---------- readout ---------- */
   .ro{display:grid;grid-template-columns:1fr 1fr 1fr;background:#121214;border-top:1px solid #232327;border-bottom:1px solid #232327}
@@ -307,10 +307,10 @@
 
     el.rep.textContent = (p.rep + 1) + ' / ' + NREP;
 
-    if (s < 0.34){
+    if (tr > 0.72){
       el.pill.className = 'pill hard';
       el.pillTxt.textContent = 'تحت · أصعب نقطة';
-    } else if (s < 0.68){
+    } else if (tr > 0.40){
       el.pill.className = 'pill mid';
       el.pillTxt.textContent = 'النص · التورك بيقل';
     } else {
