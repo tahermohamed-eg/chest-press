@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0C">
+<title>تحليل التمرين · Chest Press</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:calc(min(100vw, 720px) / 720 * 16px);background:#0B0B0C}
+  body{
+    margin:0;background:#0B0B0C;color:#F3EFE6;
+    font-family:"Noto Sans Arabic","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{width:min(100vw,720px);margin:0 auto;padding:0 0 1.4rem}
+  /* ---------- header ---------- */
+  .top{display:flex;align-items:center;gap:.6rem;padding:1rem 1.1rem .7rem}
+  .top img{height:1.75rem;width:auto;opacity:.95}
+  .top .rule{flex:1;height:1px;background:linear-gradient(90deg,#2a2a2e,transparent)}
+  .top .tag{font-size:.72rem;letter-spacing:.06em;color:#8d8a82}
+  h1{margin:.1rem 1.1rem .75rem;font-size:1.62rem;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+  h1 .gold{color:#E9B949}
+  h1 .sub{font-size:.63em;font-weight:600;color:#b9b5ac}
+  h1 .dotsep{color:#5d5a54}
+  h1 .latin{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-weight:700}
+  /* ---------- stage ---------- */
+  .stage{position:relative;background:#000;overflow:hidden}
+  .stage video{display:block;width:100%;height:auto;background:#000}
+  .pill{
+    position:absolute;top:.55rem;right:.55rem;display:flex;align-items:center;gap:.45rem;
+    background:rgba(12,26,18,.86);border:1px solid rgba(63,185,80,.45);border-radius:999px;
+    padding:.34rem .7rem .34rem .55rem;font-size:.78rem;font-weight:700;color:#EAF6EC;
+    backdrop-filter:blur(6px);transition:background .25s,border-color .25s
+  }
+  .pill .dot{width:.55rem;height:.55rem;border-radius:50%;background:#3FB950;box-shadow:0 0 8px #3FB950}
+  .pill.hard{background:rgba(38,12,14,.86);border-color:rgba(229,72,77,.5)}
+  .pill.hard .dot{background:#E5484D;box-shadow:0 0 8px #E5484D}
+  .pill.mid{background:rgba(38,30,10,.86);border-color:rgba(233,185,73,.5)}
+  .pill.mid .dot{background:#E9B949;box-shadow:0 0 8px #E9B949}
+  .bigplay{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.25);border:0;padding:0;cursor:pointer;transition:opacity .2s
+  }
+  .bigplay span{
+    width:4.6rem;height:4.6rem;border-radius:50%;background:rgba(233,185,73,.94);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,.5)
+  }
+  .bigplay svg{width:1.8rem;height:1.8rem;fill:#17140c;margin-right:-.25rem}
+  .bigplay.hide{opacity:0;pointer-events:none}
+  /* ---------- readout ---------- */
+  .ro{display:grid;grid-template-columns:1fr 1fr 1fr;background:#121214;border-top:1px solid #232327;border-bottom:1px solid #232327}
+  .ro div{padding:.7rem .5rem .75rem;text-align:center;border-left:1px solid #232327}
+  .ro div:first-child{border-left:0}
+  .ro .k{display:block;font-size:.68rem;color:#8d8a82;margin-bottom:.18rem;letter-spacing:.02em}
+  .ro .v{display:block;font-size:1.22rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .ro .v.small{font-size:.95rem}
+  .ro .v.num{direction:ltr}
+  .v.hard{color:#FF6B6F}.v.mid{color:#E9B949}.v.easy{color:#3FB950}
+  /* ---------- curve panel ---------- */
+  .panel{position:relative;margin:.85rem .9rem 0;background:#101012;border:1px solid #232327;border-radius:.9rem;padding:.7rem .7rem .35rem}
+  .panel .head{display:flex;align-items:baseline;justify-content:space-between;margin:0 .2rem .15rem}
+  .panel .head b{font-size:.86rem;font-weight:700}
+  .panel .head span{font-size:.68rem;color:#8d8a82}
+  canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+  .ends{display:flex;justify-content:space-between;margin:.1rem .35rem 0;font-size:.72rem;font-weight:700}
+  .ends .r{color:#FF6B6F}.ends .l{color:#3FB950}
+  .ends .c{color:#6f6c66;font-weight:500}
+  /* ---------- controls ---------- */
+  .ctl{margin:.85rem .9rem 0;display:flex;align-items:center;gap:.7rem}
+  .pbtn{
+    flex:0 0 auto;width:3.1rem;height:3.1rem;border-radius:50%;border:0;background:#E9B949;color:#17140c;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(233,185,73,.22)
+  }
+  .pbtn svg{width:1.25rem;height:1.25rem;fill:#17140c}
+  .track{flex:1;display:flex;flex-direction:column;gap:.3rem}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:1.7rem;background:transparent;margin:0;cursor:pointer
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:.34rem;border-radius:999px;background:#2b2b30}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:1.05rem;height:1.05rem;border-radius:50%;background:#F3EFE6;
+    border:.18rem solid #E9B949;margin-top:-.38rem;box-shadow:0 2px 8px rgba(0,0,0,.5)
+  }
+  input[type=range]::-moz-range-track{height:.34rem;border-radius:999px;background:#2b2b30}
+  input[type=range]::-moz-range-thumb{width:.85rem;height:.85rem;border:.18rem solid #E9B949;border-radius:50%;background:#F3EFE6}
+  .time{display:flex;justify-content:space-between;font-size:.68rem;color:#8d8a82;font-variant-numeric:tabular-nums}
+  .speeds{display:flex;align-items:center;gap:.4rem;margin:.75rem .9rem 0}
+  .speeds .lbl{font-size:.72rem;color:#8d8a82;margin-inline-end:.15rem}
+  .speeds button{
+    flex:1;padding:.55rem 0;border-radius:.6rem;border:1px solid #2b2b30;background:#141416;color:#cfcbc2;
+    font-size:.85rem;font-weight:700;font-family:inherit;cursor:pointer;font-variant-numeric:tabular-nums
+  }
+  .speeds button.on{background:#E9B949;border-color:#E9B949;color:#17140c}
+  /* ---------- notes ---------- */
+  .notes{margin:1rem .9rem 0;padding:0;list-style:none}
+  .notes li{position:relative;padding:.5rem .95rem .5rem 0;font-size:.82rem;line-height:1.6;color:#d8d4cb;border-bottom:1px solid #1c1c1f}
+  .notes li:last-child{border-bottom:0}
+  .notes li::before{content:"";position:absolute;top:1.05rem;right:0;width:.36rem;height:.36rem;border-radius:50%;background:#E9B949}
+  .caveat{margin:.35rem .9rem 0;font-size:.7rem;line-height:1.55;color:#7d7a74}
+  .foot{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:1.1rem 0 0;opacity:.6}
+  .foot img{height:1.4rem;width:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="rule"></div>
+    <img src="logo.png" alt="TAHER MOHAMED">
+    <div class="rule"></div>
+  </div>
+
+  <h1>تحليل التمرين<br><span class="sub">على الماشين <span class="dotsep">·</span> <span class="latin gold">Chest Press</span></span></h1>
+
+  <div class="stage">
+    <video id="v" src="video.mp4" poster="poster.jpg" playsinline preload="auto" loop muted></video>
+    <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">تحت · أصعب نقطة</span></div>
+    <button class="bigplay" id="bigplay" aria-label="شغّل"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button>
+  </div>
+
+  <div class="ro">
+    <div><span class="k">زاوية الكوع</span><span class="v" id="angle">90°</span></div>
+    <div><span class="k">مستوى الشغل</span><span class="v small" id="work">أعلى شغل</span></div>
+    <div><span class="k">العَدة</span><span class="v num" id="rep">1 / 12</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="head"><b>التورك عبر الحركة</b><span>كل ما إيدك تعلى، التورك يقل</span></div>
+    <canvas id="curve" width="1400" height="440"></canvas>
+    <div class="ends"><span class="r">تحت · أصعب نقطة</span><span class="c">مسار الحركة</span><span class="l">فوق · أسهل نقطة</span></div>
+  </div>
+
+  <div class="ctl">
+    <button class="pbtn" id="play" aria-label="تشغيل / إيقاف">
+      <svg id="icoPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="icoPause" viewBox="0 0 24 24" style="display:none"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+    </button>
+    <div class="track">
+      <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="شريط الحركة">
+      <div class="time"><span id="tNow">0.00</span><span id="tEnd">18.30</span></div>
+    </div>
+  </div>
+
+  <div class="speeds">
+    <span class="lbl">السرعة</span>
+    <button data-s="0.25">0.25×</button>
+    <button data-s="0.5" class="on">0.5×</button>
+    <button data-s="1">1×</button>
+  </div>
+
+  <ul class="notes">
+    <li>المقاومة في الجهاز ده <b>أفقية</b>، فالـ moment arm هو المسافة العمودية بين الكتف والمقبض، وأطول ما تكون <b>تحت</b>.</li>
+    <li>كل ما تدفع لقدام وإيدك تعلى ناحية مستوى كتفك، المسافة تقل والتورك يقل، فأسهل نقطة <b>فوق</b>.</li>
+    <li>الحل: نزول <b>2–3 ثواني</b> ووقفة نص ثانية تحت، لأن دي أصعب نقطة وأكتر مكان بتتحسن فيه.</li>
+  </ul>
+  <p class="caveat">الزوايا تقديرية من الفوتاج (90° تحت / 100° نص / 130° فوق)، والكيرف موديل للحركة على نفس إيقاع الفيديو. لو الماشين فيها كام، المنحنى بيتغير.</p>
+
+  <div class="foot"><img src="logo.png" alt="TAHER MOHAMED"></div>
+</div>
+
+<script>
+(function(){
+  var v = document.getElementById('v');
+  var canvas = document.getElementById('curve');
+  var ctx = canvas.getContext('2d');
+
+  // rep model measured from the clip: bottom of each rep at t = START + k*T, full extension 0.75s later
+  var START = 0.43, T = 1.525, PRESS = 0.75, NREP = 12;
+
+  function phaseAt(t){
+    var k = Math.floor((t - START) / T);
+    if (k < 0) k = 0;
+    if (k > NREP - 1) k = NREP - 1;
+    var u = t - (START + k * T);
+    if (u < 0) u = 0;
+    if (u > T) u = T;
+    var s = (u <= PRESS) ? (u / PRESS) : (1 - (u - PRESS) / (T - PRESS));
+    if (s < 0) s = 0;
+    if (s > 1) s = 1;
+    return { rep: k, s: s };
+  }
+
+  // torque model: moment arm is the vertical shoulder-to-handle distance, longest at the bottom
+  // moment arm = vertical distance from the shoulder down to the handle line.
+  // it follows the cosine of the arm's rise: full at the bottom, ~zero at shoulder level.
+  function torque(s){ return 0.10 + 0.90 * Math.pow(Math.cos(s * Math.PI / 2), 1.15); }
+  function elbow(s){ return s < 0.5 ? 90 + 20 * s : 100 + 60 * (s - 0.5); }
+
+  var el = {
+    angle: document.getElementById('angle'),
+    work: document.getElementById('work'),
+    rep: document.getElementById('rep'),
+    pill: document.getElementById('pill'),
+    pillTxt: document.getElementById('pillTxt'),
+    play: document.getElementById('play'),
+    icoPlay: document.getElementById('icoPlay'),
+    icoPause: document.getElementById('icoPause'),
+    scrub: document.getElementById('scrub'),
+    tNow: document.getElementById('tNow'),
+    tEnd: document.getElementById('tEnd'),
+    bigplay: document.getElementById('bigplay')
+  };
+
+  function setWork(txt, cls){
+    el.work.textContent = txt;
+    el.work.className = 'v small ' + cls;
+  }
+
+  function drawCurve(s){
+    var W = canvas.width, H = canvas.height;
+    var padR = 96, padL = 96, padT = 52, padB = 74;
+    var x0 = W - padR;            // s = 0  (bottom, hardest) on the right
+    var x1 = padL;                // s = 1  (top, easiest) on the left
+    var yBase = H - padB, yTop = padT;
+    function X(sv){ return x0 + (x1 - x0) * sv; }
+    function Y(tv){ return yBase - (yBase - yTop) * tv; }
+
+    ctx.clearRect(0, 0, W, H);
+
+    // baseline
+    ctx.strokeStyle = '#2b2b30';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x1, yBase); ctx.lineTo(x0, yBase); ctx.stroke();
+
+    // faint full curve (the whole rep)
+    ctx.beginPath();
+    for (var i = 0; i <= 100; i++){
+      var sv = i / 100;
+      var px = X(sv), py = Y(torque(sv));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.setLineDash([10, 12]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(233,185,73,.28)';
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // filled area from s = 0 (right) to current s
+    if (s > 0.002){
+      var grad = ctx.createLinearGradient(x0, yTop, x0, yBase);
+      grad.addColorStop(0, 'rgba(229,72,77,.34)');
+      grad.addColorStop(.55, 'rgba(233,185,73,.22)');
+      grad.addColorStop(1, 'rgba(63,185,80,.06)');
+      ctx.beginPath();
+      ctx.moveTo(x0, yBase);
+      var steps = Math.max(2, Math.round(s * 140));
+      for (var j = 0; j <= steps; j++){
+        var sv2 = s * (j / steps);
+        ctx.lineTo(X(sv2), Y(torque(sv2)));
+      }
+      ctx.lineTo(X(s), yBase);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // live stroke
+      ctx.beginPath();
+      for (var k2 = 0; k2 <= steps; k2++){
+        var sv3 = s * (k2 / steps);
+        var px3 = X(sv3), py3 = Y(torque(sv3));
+        if (k2 === 0) ctx.moveTo(px3, py3); else ctx.lineTo(px3, py3);
+      }
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#E9B949';
+      ctx.lineWidth = 7;
+      ctx.shadowColor = 'rgba(233,185,73,.55)';
+      ctx.shadowBlur = 18;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // current point
+    var cx = X(s), cy = Y(torque(s));
+    ctx.strokeStyle = 'rgba(243,239,230,.35)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 9]);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, yBase); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(243,239,230,.18)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = 'rgba(255,255,255,.8)';
+    ctx.shadowBlur = 16;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  function update(){
+    var t = v.currentTime || 0;
+    var p = phaseAt(t);
+    var s = p.s;
+
+    el.angle.textContent = Math.round(elbow(s)) + '°';
+    el.angle.className = 'v ' + (s < 0.34 ? 'hard' : (s < 0.68 ? 'mid' : 'easy'));
+
+    var tr = torque(s);
+    if (tr > 0.72) setWork('أعلى شغل', 'hard');
+    else if (tr > 0.4) setWork('شغل متوسط', 'mid');
+    else setWork('أسهل نقطة', 'easy');
+
+    el.rep.textContent = (p.rep + 1) + ' / ' + NREP;
+
+    if (s < 0.34){
+      el.pill.className = 'pill hard';
+      el.pillTxt.textContent = 'تحت · أصعب نقطة';
+    } else if (s < 0.68){
+      el.pill.className = 'pill mid';
+      el.pillTxt.textContent = 'النص · التورك بيقل';
+    } else {
+      el.pill.className = 'pill';
+      el.pillTxt.textContent = 'فوق · أسهل نقطة';
+    }
+
+    drawCurve(s);
+
+    if (!dragging && v.duration){
+      el.scrub.value = Math.round((t / v.duration) * 1000);
+      el.tNow.textContent = t.toFixed(2);
+      el.tEnd.textContent = v.duration.toFixed(2);
+    }
+    requestAnimationFrame(update);
+  }
+
+  // controls
+  function setPlayingIcon(playing){
+    el.icoPlay.style.display = playing ? 'none' : '';
+    el.icoPause.style.display = playing ? '' : 'none';
+    el.bigplay.classList.toggle('hide', playing);
+  }
+  function toggle(){
+    if (v.paused) v.play().catch(function(){}); else v.pause();
+  }
+  el.play.addEventListener('click', toggle);
+  el.bigplay.addEventListener('click', toggle);
+  v.addEventListener('click', toggle);
+  v.addEventListener('play', function(){ setPlayingIcon(true); });
+  v.addEventListener('pause', function(){ setPlayingIcon(false); });
+
+  var dragging = false;
+  el.scrub.addEventListener('pointerdown', function(){ dragging = true; });
+  el.scrub.addEventListener('pointerup', function(){ dragging = false; });
+  el.scrub.addEventListener('input', function(){
+    if (!v.duration) return;
+    v.currentTime = (parseInt(el.scrub.value, 10) / 1000) * v.duration;
+  });
+  el.scrub.addEventListener('change', function(){ dragging = false; });
+
+  var speedBtns = document.querySelectorAll('.speeds button');
+  function setSpeed(sv){
+    v.playbackRate = sv;
+    for (var i = 0; i < speedBtns.length; i++){
+      speedBtns[i].classList.toggle('on', parseFloat(speedBtns[i].dataset.s) === sv);
+    }
+  }
+  for (var i = 0; i < speedBtns.length; i++){
+    (function(btn){ btn.addEventListener('click', function(){ setSpeed(parseFloat(btn.dataset.s)); }); })(speedBtns[i]);
+  }
+
+  var startAt = null;
+  try {
+    var q = new URLSearchParams(location.search).get('t');
+    if (q !== null && !isNaN(parseFloat(q))) startAt = parseFloat(q);
+  } catch(e){}
+
+  v.addEventListener('loadedmetadata', function(){
+    el.tEnd.textContent = v.duration.toFixed(2);
+    v.playbackRate = 0.5;
+    if (startAt !== null){
+      v.currentTime = Math.max(0, Math.min(v.duration - 0.05, startAt));
+      v.pause();
+      setPlayingIcon(false);
+      return;
+    }
+    v.play().catch(function(){ setPlayingIcon(false); });
+  });
+
+  setSpeed(0.5);
+  update();
+})();
+</script>
+</body>
+</html>
